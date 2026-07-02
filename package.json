@@ -1,0 +1,12 @@
+﻿{
+    "name":  "assembly-line-manager",
+    "private":  true,
+    "version":  "0.1.0",
+    "scripts":  {
+                    "build":  "pnpm --filter backend build \u0026\u0026 pnpm --filter frontend build",
+                    "dev:backend":  "pnpm --filter backend start:dev",
+                    "dev:frontend":  "pnpm --filter frontend start",
+                    "db:up":  "docker compose up -d postgres",
+                    "db:down":  "docker compose down"
+                }
+}

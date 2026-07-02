@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Product {
+  id            String         @id @default(uuid()) @db.Uuid
+  name          String         @unique
+  assemblyLines AssemblyLine[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model AssemblyLine {
+  id           String                    @id @default(uuid()) @db.Uuid
+  name         String
+  active       Boolean                   @default(true)
+  productId    String                    @db.Uuid
+  product      Product                   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  workstations AssemblyLineWorkstation[]
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  @@unique([productId, name])
+  @@index([productId])
+}
+
+model Workstation {
+  id            String                    @id @default(uuid()) @db.Uuid
+  shortName     String                    @unique
+  name          String
+  pcName        String
+  assemblyLines AssemblyLineWorkstation[]
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+}
+
+model AssemblyLineWorkstation {
+  id             String       @id @default(uuid()) @db.Uuid
+  assemblyLineId String       @db.Uuid
+  workstationId  String       @db.Uuid
+  position       Int
+  createdAt      DateTime     @default(now())
+  assemblyLine   AssemblyLine @relation(fields: [assemblyLineId], references: [id], onDelete: Cascade)
+  workstation    Workstation  @relation(fields: [workstationId], references: [id], onDelete: Cascade)
+
+  @@unique([assemblyLineId, workstationId])
+  @@unique([assemblyLineId, position])
+  @@index([workstationId])
+}
